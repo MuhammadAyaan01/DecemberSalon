@@ -42,6 +42,8 @@ section[id] { scroll-margin-top: 20px; }
 a.lang { display: inline-flex; align-items: center; justify-content: center; }
 .nav-book { background: var(--gold); border-color: var(--gold); color: var(--ink); font-size: 13px; font-weight: 600; }
 .nav-book:hover { background: var(--paper); border-color: var(--paper); }
+[dir='rtl'] :is(.nav-links a, .nav-language, .menu-language) { font-size: 15px; }
+[dir='rtl'] :is(.nav-book, .button) { font-size: 14px; }
 .arrow, .dialog-option em::after {
   display: inline-block;
   inline-size: 11px;
@@ -76,8 +78,10 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; }
   opacity: 0;
   background: linear-gradient(180deg, transparent 35%, #210a1433 63%, #210a14cc 92%);
 }
-.hero-image-inner { position: absolute; inset: 0; background: url('/december-silk.jpg') center / cover no-repeat; }
-.hero-silk { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .22s ease; }
+.hero-image-inner { position: absolute; inset: 0; background: linear-gradient(145deg, #1c0810 20%, #431926 66%, #28101c); }
+.hero-poster, .hero-silk { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.hero-poster { object-fit: cover; object-position: center; }
+.hero-silk { opacity: 0; transition: opacity .22s ease; }
 .hero-silk[data-shader-ready='true'] { opacity: 1; }
 .arrival .hero::before, [dir='rtl'] .arrival .hero::before {
   inset-block-end: calc(-1 * var(--silk-tail));
@@ -348,7 +352,8 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; }
 .world-media-shade { background: linear-gradient(155deg, #210a14, #5e343b22 85%); }
 .world-light { background: linear-gradient(112deg, transparent 24%, #f5caa515 40%, #f5caa553 52%, transparent 76%); }
 [dir='rtl'] .world-light { background: linear-gradient(248deg, transparent 24%, #f5caa515 40%, #f5caa553 52%, transparent 76%); }
-.world-wellness img { object-position: center 55%; }
+.world-wellness img { object-position: center 51%; }
+.world-photo-caption { display: block; margin-block-start: 10px; color: #71443f; font-size: 12px; }
 .world-copy { margin-block-start: clamp(20px, 3vw, 39px); }
 .world h3 { font: 400 clamp(34px, 4.45vw, 69px)/1.04 var(--display-face); letter-spacing: -.035em; margin-block-end: 8px; text-wrap: balance; }
 .world .world-location { color: #71443f; font-weight: 600; margin-block-end: 12px; }
@@ -488,7 +493,19 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; }
 .interlude .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 9vw; max-width: 1360px; align-items: center; }
 .interlude h2 { font-size: clamp(32px, 4vw, 62px); margin: 0; text-wrap: initial; }
 .interlude p { margin: 0; }
-.interlude .text-links { grid-column: 2; justify-self: start; }
+.guest-quotes {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 6vw, 96px);
+  margin-block-start: clamp(12px, 2.4vw, 36px);
+}
+.guest-quote { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; margin: 0; padding-block-start: 18px; border-block-start: 1px solid #ddb89964; }
+.guest-quote blockquote { margin: 0; }
+.guest-quote p { font: 400 clamp(21px, 3vw, 40px)/1.2 var(--display-face); color: var(--paper); }
+[dir='rtl'] .guest-quote p { font-family: 'Noto Naskh Arabic', serif; line-height: 1.53; quotes: '«' '»'; }
+.guest-quote figcaption { color: #eac6a0; font-size: 13px; }
+.guest-quote .branch-resource-link { inline-size: min(100%, 16rem); margin-block-start: 8px; }
 .interlude, footer { position: relative; }
 .chapter-rule {
   position: absolute;
@@ -508,7 +525,7 @@ a.lang { display: inline-flex; align-items: center; justify-content: center; }
 .closing-silk, .closing-glow { position: absolute; inset: 0; pointer-events: none; }
 .closing-silk {
   --closing-shade: 90deg;
-  background: linear-gradient(var(--closing-shade), #2e0d1b 6%, #39101b94 85%), url('/december-silk.jpg') center 76% / cover no-repeat;
+  background: linear-gradient(var(--closing-shade), #2e0d1b 6%, #39101b94 85%), url('/december-silk-poster.webp') center 76% / cover no-repeat;
   z-index: -2;
 }
 [dir='rtl'] .closing-silk { --closing-shade: 270deg; }
@@ -590,7 +607,7 @@ html:has(.dialog[open], .mobile-menu[open]) { overflow: hidden; }
 }
 .mobile-menu-links a:hover, .mobile-menu-links a:focus-visible { color: var(--gold); }
 .mobile-menu-links a .arrow { color: var(--gold); }
-[dir='rtl'] .mobile-menu-links a { font-family: 'Noto Naskh Arabic', serif; letter-spacing: 0; line-height: 1.29; }
+[dir='rtl'] .mobile-menu-links a { font-family: 'Noto Naskh Arabic', serif; font-size: clamp(31px, 9.7vw, 65px); letter-spacing: 0; line-height: 1.29; }
 .mobile-menu-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block-start: 12px; }
 .mobile-menu-actions .button { width: auto; gap: 18px; font-size: 13px; }
 .menu-language { display: inline-grid; place-items: center; padding-inline: 16px; border-block-end: 1px solid var(--gold); }
@@ -615,7 +632,7 @@ html:has(.dialog[open], .mobile-menu[open]) { overflow: hidden; }
   .hero-image {
     mask-image: linear-gradient(#000 calc(100% - var(--silk-tail) + 24px), #0009 calc(100% - var(--silk-tail) / 2), transparent);
   }
-  .hero-image-inner { background-position: 60% 50%; }
+  .hero-poster { object-position: 60% 50%; }
   .hero-content { padding: 0; }
   .hero h1 { font-size: clamp(46px, 14vw, 104px); letter-spacing: -.064em; white-space: nowrap; margin-block-end: 18px; }
   .hero-statement { font-size: clamp(23px, 6.8vw, 34px); margin-block-end: clamp(13px, 4vw, 20px); }
@@ -641,7 +658,7 @@ html:has(.dialog[open], .mobile-menu[open]) { overflow: hidden; }
   .service-item { grid-template-columns: 1fr; gap: 4px; }
   .service-booking { align-items: flex-start; flex-direction: column; }
   .service-booking .button { width: auto; min-width: min(100%, 200px); }
-  .interlude .text-links { grid-column: 1; }
+  .guest-quotes { grid-template-columns: 1fr; }
   .branch-actions { gap: 12px 20px; }
   .branch-actions .button, .closing .button { width: max-content; }
   .people { gap: 0 16px; grid-template-columns: 1fr 1fr; }

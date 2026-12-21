@@ -37,25 +37,32 @@ function SectionLinks({ copy, showArrows = false }) {
   ));
 }
 
-function BranchResourceLinks({ malqaLabel, nadaLabel }) {
-  const links = [[locations.malqa.fresha, malqaLabel], [locations.nada.fresha, nadaLabel]];
+function BranchResourceLink({ url, label }) {
   return (
-    <div className="text-links">
-      {links.map(([url, label]) => (
-        <a className="branch-resource-link" key={url} href={url} target="_blank" rel="noopener noreferrer">
-          <span>{label}</span><span className="arrow" aria-hidden="true"/>
-        </a>
-      ))}
-    </div>
+    <a className="branch-resource-link" href={url} target="_blank" rel="noopener noreferrer">
+      <span>{label}</span><span className="arrow" aria-hidden="true"/>
+    </a>
   );
 }
 
-function GalleryImage({ name, sizes }) {
+function GalleryImage({ name, sizes, alt, height }) {
   return (
     <picture className="world-zoom">
-      <source type="image/webp" sizes={sizes} srcSet={[480, 768, 1024].map(width => `/${name}-${width}.webp ${width}w`).join(', ')}/>
-      <img src={`/${name}.jpg`} alt="" width="1024" height="1536" loading="lazy" decoding="async"/>
+      <source type="image/webp" sizes={sizes} srcSet={[480, 768, 1206].map(width => `/${name}-${width}.webp ${width}w`).join(', ')}/>
+      <img src={`/${name}.jpg`} alt={alt} width="1206" height={height} loading="lazy" decoding="async"/>
     </picture>
+  );
+}
+
+function GuestQuote({ excerpt, caption, source, linkLabel }) {
+  return (
+    <figure className="guest-quote">
+      <blockquote cite={source}><p><q>{excerpt}</q></p></blockquote>
+      <figcaption>
+        {caption}
+        <BranchResourceLink url={source} label={linkLabel}/>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -445,17 +452,26 @@ export default function Home({ locale }) {
     });
     motion.add('(prefers-reduced-motion: no-preference)', () => {
       if (navigator.connection?.saveData) return;
-      const load = requestAnimationFrame(() => {
-        try {
-          silkShader = mountSilkShader(
-            root.querySelector('.hero-silk'), root.querySelector('.hero'), root.querySelector('.hero-image'), playEntrance,
-          );
-          silkShader?.setProgress(silkScroll.progress);
-        } catch {
-          // The shared CSS entrance remains available if WebGL initialization fails.
-        }
+      const poster = root.querySelector('.hero-poster');
+      let cancelled = false;
+      let load;
+      poster.decode().then(() => {
+        if (cancelled) return;
+        load = requestAnimationFrame(() => {
+          try {
+            silkShader = mountSilkShader(
+              root.querySelector('.hero-silk'), poster, root.querySelector('.hero'), root.querySelector('.hero-image'), playEntrance,
+            );
+            silkShader?.setProgress(silkScroll.progress);
+          } catch {
+            // The poster remains visible if WebGL initialization fails.
+          }
+        });
+      }).catch(() => {
+        // The silk-toned background remains visible if the poster cannot decode.
       });
       return () => {
+        cancelled = true;
         cancelAnimationFrame(load);
         silkShader?.dispose();
         silkShader = undefined;
@@ -488,7 +504,7 @@ export default function Home({ locale }) {
     <div className="arrival">
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="hero-image" aria-hidden="true">
-        <div className="hero-drift"><div className="hero-image-inner"><canvas className="hero-silk"/></div></div>
+        <div className="hero-drift"><div className="hero-image-inner"><img className="hero-poster" src="/december-silk-poster.webp" alt="" width="1672" height="941" fetchPriority="high" decoding="async"/><canvas className="hero-silk"/></div></div>
         <div className="hero-exit-shade"/>
       </div>
       <div className="hero-content">
@@ -526,10 +542,11 @@ export default function Home({ locale }) {
           <article className="world world-beauty">
             <a className="world-feature" href="#services" data-tab-link="beauty" aria-label={copy.beautyLink}>
               <div className="world-media">
-                <GalleryImage name="beauty-material" sizes="(max-width: 410px) calc(100vw - 44px), (max-width: 760px) 89vw, (max-width: 1520px) 49vw, 740px"/>
+                <GalleryImage name="nada-nails" alt={copy.beautyPhotoAlt} height={1206} sizes="(max-width: 410px) calc(100vw - 44px), (max-width: 760px) 89vw, (max-width: 1520px) 49vw, 740px"/>
                 <span className="world-media-shade" aria-hidden="true"/>
                 <span className="world-light" aria-hidden="true"/>
               </div>
+              <span className="world-photo-caption">{copy.beautyPhotoCaption}</span>
               <div className="world-copy">
                 <h3>{copy.beautyTitle}</h3>
                 <p className="world-location">{copy.beautyBranches}</p>
@@ -541,10 +558,11 @@ export default function Home({ locale }) {
           <article className="world world-wellness" id="spa-experience" aria-labelledby="spa-heading">
             <a className="world-feature" href="#services" data-tab-link="wellness" aria-label={copy.wellLink}>
               <div className="world-media">
-                <GalleryImage name="spa-material" sizes="(max-width: 410px) calc(100vw - 65px), (max-width: 760px) 83vw, (max-width: 1520px) 33vw, 500px"/>
+                <GalleryImage name="nada-spa" alt={copy.spaPhotoAlt} height={677} sizes="(max-width: 410px) calc(100vw - 65px), (max-width: 760px) 83vw, (max-width: 1520px) 33vw, 500px"/>
                 <span className="world-media-shade" aria-hidden="true"/>
                 <span className="world-light" aria-hidden="true"/>
               </div>
+              <span className="world-photo-caption">{copy.spaPhotoCaption}</span>
               <div className="world-copy">
                 <h3 id="spa-heading">{copy.wellTitle}</h3>
                 <p className="world-location">{copy.wellBranch}</p>
@@ -619,7 +637,10 @@ export default function Home({ locale }) {
         <div>
           <h2 className="display">{copy.peopleTitle}</h2>
           <p>{copy.peopleCopy}</p>
-          <BranchResourceLinks malqaLabel={copy.exploreTeam} nadaLabel={copy.exploreNadaTeam}/>
+          <div className="text-links">
+            <BranchResourceLink url={locations.malqa.fresha} label={copy.exploreTeam}/>
+            <BranchResourceLink url={locations.nada.fresha} label={copy.exploreNadaTeam}/>
+          </div>
         </div>
         <div className="people">
           <div className="person"><strong>{copy.pHind}</strong><span>{copy.pHindRole}</span></div>
@@ -633,8 +654,11 @@ export default function Home({ locale }) {
       <span className="chapter-rule" aria-hidden="true"/>
       <div className="wrap">
         <h2 className="display">{copy.interTitle}</h2>
-        <p>{copy.interCopy}</p>
-        <BranchResourceLinks malqaLabel={copy.malqaReviews} nadaLabel={copy.readReviews}/>
+        <p className="review-source">{copy.interCopy}</p>
+        <div className="guest-quotes">
+          <GuestQuote excerpt={copy.malqaQuote} caption={copy.malqaQuoteCaption} source={locations.malqa.fresha} linkLabel={copy.malqaReviews}/>
+          <GuestQuote excerpt={copy.nadaQuote} caption={copy.nadaQuoteCaption} source={locations.nada.fresha} linkLabel={copy.readReviews}/>
+        </div>
       </div>
     </section>
     <section className="booking-guide" id="visit-guide" aria-labelledby="visit-guide-title">

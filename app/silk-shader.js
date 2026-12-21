@@ -55,7 +55,7 @@ function compile(gl, type, source) {
   return null;
 }
 
-export function mountSilkShader(canvas, hero, artwork, playEntrance) {
+export function mountSilkShader(canvas, image, hero, artwork, playEntrance) {
   const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
   if (!gl) return;
 
@@ -101,9 +101,8 @@ export function mountSilkShader(canvas, hero, artwork, playEntrance) {
   const entrance = gl.getUniformLocation(program, 'uEntrance');
   const scroll = gl.getUniformLocation(program, 'uScroll');
 
-  const image = new Image();
   const compact = matchMedia('(max-width: 760px)');
-  // The CSS sway and wordmark start on the same document timeline, even before the texture loads.
+  // Sample the CSS entrance clock when the poster is ready to become the texture.
   const arrival = playEntrance
     ? canvas.parentElement.getAnimations?.().find(animation => animation.animationName === 'hero-silk-arrival')
     : undefined;
@@ -210,23 +209,19 @@ export function mountSilkShader(canvas, hero, artwork, playEntrance) {
   }, options);
   canvas.addEventListener('webglcontextlost', release, options);
 
-  image.decoding = 'async';
-  image.addEventListener('load', () => {
-    try {
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      if (gl.getError() !== gl.NO_ERROR) {
-        release();
-        return;
-      }
-      ready = true;
-      schedule();
-    } catch {
+  try {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    if (gl.getError() !== gl.NO_ERROR) {
       release();
+      return;
     }
-  }, { signal: listeners.signal, once: true });
-  image.addEventListener('error', release, { signal: listeners.signal, once: true });
-  image.src = '/december-silk.jpg';
+    ready = true;
+    schedule();
+  } catch {
+    release();
+    return;
+  }
   return {
     setProgress(value) {
       progress = value;

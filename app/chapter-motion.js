@@ -4,20 +4,20 @@ export const scrollScrub = { mobile: .14, desktop: .22 };
 
 function revealWorld(timeline, story, side, start, mobile) {
   const frame = story.querySelector('.world-media');
-  const coverage = mobile ? 38 : 28;
+  const coverage = mobile ? 26 : 28;
   const mask = side < 0 ? `inset(0% ${coverage}% 0% 0%)` : `inset(0% 0% 0% ${coverage}%)`;
 
   return timeline
-    .fromTo(frame, { xPercent: side * (mobile ? 8 : 11), clipPath: mask }, {
-      xPercent: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: .44, ease: 'sine.inOut',
+    .fromTo(frame, { xPercent: side * (mobile ? 4.5 : 11), clipPath: mask }, {
+      xPercent: 0, clipPath: 'inset(0% 0% 0% 0%)', duration: mobile ? .50 : .44, ease: 'sine.inOut',
     }, start)
-    .fromTo(frame.querySelector('.world-zoom'), { scale: 1.22, xPercent: side * 6 }, {
+    .fromTo(frame.querySelector('.world-zoom'), { scale: mobile ? 1.13 : 1.22, xPercent: side * (mobile ? 3 : 6) }, {
       scale: 1.045, xPercent: 0, duration: .56, ease: 'sine.out',
     }, start)
-    .fromTo(frame.querySelector('.world-media-shade'), { opacity: .44 }, {
+    .fromTo(frame.querySelector('.world-media-shade'), { opacity: mobile ? .30 : .44 }, {
       opacity: 0, duration: .46, ease: 'sine.out',
     }, start)
-    .fromTo(frame.querySelector('.world-light'), { xPercent: side * 110, opacity: .65 }, {
+    .fromTo(frame.querySelector('.world-light'), { xPercent: side * 110, opacity: mobile ? .34 : .65 }, {
       xPercent: -side * 110, opacity: 0, duration: .48, ease: 'sine.inOut',
     }, start + .08)
     .fromTo(story.querySelector('.world-copy'), { y: mobile ? 13 : 21, opacity: .74 }, {
@@ -47,7 +47,7 @@ export function animateMobileGallery(root, isArabic) {
 
   gallery.querySelectorAll('.world').forEach((story, index) => {
     const reveal = gsap.timeline({
-      scrollTrigger: { trigger: story, start: 'top 99%', end: 'top 51%', scrub: scrollScrub.mobile },
+      scrollTrigger: { trigger: story, start: 'top 99%', end: 'top 47%', scrub: .18 },
     });
     revealWorld(reveal, story, index === 0 ? -direction : direction, 0, true);
   });
@@ -132,7 +132,7 @@ export function animateEditorialChapters(root, mobile) {
   chapterTimeline(reviews)
     .fromTo(reviews.querySelector('.chapter-rule'), { scaleX: 0 }, { scaleX: 1, duration: 1.14, ease: 'power2.inOut' }, 0)
     .fromTo(reviews.querySelector('h2'), headline, openHeadline, .11)
-    .fromTo(reviews.querySelectorAll('p, .text-links'), { y: 19, opacity: .67 }, {
+    .fromTo(reviews.querySelectorAll('.review-source, .guest-quote'), { y: 19, opacity: .67 }, {
       ...settle, stagger: .12,
     }, .27);
 
